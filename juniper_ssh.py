@@ -9,6 +9,8 @@ import time
 import sys
 import json
 import argparse
+import os
+from datetime import datetime
 from typing import List, Dict, Optional
 
 
@@ -146,9 +148,6 @@ def save_output_to_file(hostname: str, output: str, output_dir: str = "."):
         output: Command output to save
         output_dir: Directory to save output files (default: current directory)
     """
-    import os
-    from datetime import datetime
-    
     # Create output directory if it doesn't exist
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
