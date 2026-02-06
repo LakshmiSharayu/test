@@ -17,7 +17,7 @@ from typing import List, Dict, Optional
 class JuniperSSH:
     """Class to handle SSH connections to Juniper devices"""
     
-    def __init__(self, hostname: str, username: str, password: str, port: int = 22):
+    def __init__(self, hostname: str, username: str, password: str, port: int = 22, strict_host_key_checking: bool = False):
         """
         Initialize JuniperSSH connection
         
@@ -26,11 +26,14 @@ class JuniperSSH:
             username: SSH username
             password: SSH password
             port: SSH port (default: 22)
+            strict_host_key_checking: If True, use RejectPolicy for unknown hosts (default: False)
+                                     If False, use AutoAddPolicy (less secure but practical for network devices)
         """
         self.hostname = hostname
         self.username = username
         self.password = password
         self.port = port
+        self.strict_host_key_checking = strict_host_key_checking
         self.client = None
         self.shell = None
         
@@ -43,7 +46,18 @@ class JuniperSSH:
         """
         try:
             self.client = paramiko.SSHClient()
-            self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            
+            # Security Note: AutoAddPolicy automatically accepts unknown host keys.
+            # This is less secure but practical for network device automation where
+            # host keys are not typically pre-distributed. For production environments,
+            # consider using known_hosts file with WarningPolicy or RejectPolicy.
+            if self.strict_host_key_checking:
+                # More secure: Load known hosts and reject unknown hosts
+                self.client.load_system_host_keys()
+                self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
+            else:
+                # Less secure but practical: Auto-accept unknown hosts
+                self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
             
             print(f"Connecting to {self.hostname}:{self.port}...")
             self.client.connect(

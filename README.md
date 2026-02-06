@@ -125,10 +125,21 @@ Disconnected from 192.168.1.100
 
 ## Security Notes
 
+### Password Security
 - Never commit files containing actual passwords to version control
 - Use the `devices.json.example` as a template
-- Consider using SSH keys instead of passwords for production environments
 - The actual `devices.json` file is ignored by git (see .gitignore)
+- Consider using SSH keys instead of passwords for production environments
+
+### Host Key Verification
+By default, this script uses `AutoAddPolicy` which automatically accepts unknown SSH host keys. This is less secure but practical for network device automation where host keys are not typically pre-distributed.
+
+**For enhanced security in production environments:**
+- Pre-populate your `~/.ssh/known_hosts` file with device host keys
+- Use the `strict_host_key_checking=True` option in the code to enable RejectPolicy
+- This will reject connections to devices with unknown or changed host keys
+
+**Risk**: Using `AutoAddPolicy` could potentially allow man-in-the-middle attacks. Use it only in trusted network environments.
 
 ## License
 
